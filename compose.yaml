@@ -1,0 +1,35 @@
+services:
+  web:
+    build: .
+    image: student-grade-calculator
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://student:studentpass@db:5432/grades
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - grade-network
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: studentpass
+      POSTGRES_DB: grades
+    volumes:
+      - grade-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student -d grades"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - grade-network
+
+volumes:
+  grade-data:
+
+networks:
+  grade-network:
